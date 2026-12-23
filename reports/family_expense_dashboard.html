@@ -1,0 +1,135 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Family Expense Dashboard</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f9;
+            margin: 30px;
+            color: #263238;
+        }
+        h1 { color: #263b53; }
+        .cards {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+        .card {
+            background: white;
+            padding: 22px;
+            border-radius: 12px;
+            flex: 1;
+            min-width: 180px;
+            box-shadow: 0 2px 8px #ddd;
+        }
+        .charts {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-top: 25px;
+        }
+        .panel {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            margin-top: 20px;
+        }
+        canvas { max-height: 300px; }
+        .recommendations {
+            line-height: 1.7;
+            white-space: pre-wrap;
+        }
+    </style>
+</head>
+<body>
+
+<h1>Family Expense Dashboard</h1>
+<p>Financial overview and recommendations</p>
+
+<div id="summary" class="cards"></div>
+
+<div class="charts">
+    <div class="panel">
+        <h3>Category-wise Spending</h3>
+        <canvas id="categoryChart"></canvas>
+    </div>
+    <div class="panel">
+        <h3>Spending Comparison</h3>
+        <canvas id="barChart"></canvas>
+    </div>
+</div>
+
+<div class="panel">
+    <h2>Repeated Expenses</h2>
+    <div id="repeated"></div>
+</div>
+
+<div class="panel">
+    <h2>AI Financial Recommendations</h2>
+    <div id="recommendations" class="recommendations"></div>
+</div>
+
+<script>
+const data = {"summary": {"EUR": {"total_expenses": 185.0, "highest_spending_category": "Transport", "category_breakdown": {"Dining": 10.0, "Groceries": 50.0, "Transport": 125.0}, "highest_spending_percentage": 67.57}}, "repeated": [{"currency": "EUR", "description": "Lidl", "occurrence_count": 5, "total_amount": 50.0, "average_amount": 10.0}, {"currency": "EUR", "description": "bus", "occurrence_count": 5, "total_amount": 25.0, "average_amount": 5.0}, {"currency": "EUR", "description": "coffee", "occurrence_count": 5, "total_amount": 10.0, "average_amount": 2.0}, {"currency": "EUR", "description": "petrol", "occurrence_count": 5, "total_amount": 100.0, "average_amount": 20.0}], "recommendations": "1. **Brief overview**  \n   The recorded expenses are in **EUR** and total **\u20ac185.00**. Spending is grouped into **Transport, Groceries, and Dining**. Transport is the largest recorded category, followed by Groceries, with Dining being the smallest.\n\n2. **Highest spending categories**  \n   - **Transport** is the highest spending category at **\u20ac125.00**, representing **67.57%** of the recorded expenses.  \n   - Within Transport, the repeated expenses are **petrol (\u20ac100.00 total)** and **bus (\u20ac25.00 total)**. Petrol is the larger part of transport spending.  \n   - **Groceries** total **\u20ac50.00**, all recorded under repeated Lidl purchases.  \n   - **Dining** is relatively low at **\u20ac10.00**, made up of repeated coffee purchases.\n\n3. **Repeated expense observations**  \n   - Several expenses occurred **5 times each**, suggesting recurring patterns in the available data: Lidl, bus, coffee, and petrol.  \n   - **Petrol** has the highest repeated expense total at **\u20ac100.00**, with an average of **\u20ac20.00** per occurrence.  \n   - **Lidl** purchases average **\u20ac10.00** per occurrence, which may indicate smaller, frequent grocery shopping trips.  \n   - **Coffee** is low per purchase at **\u20ac2.00**, but it appears repeatedly, so it is still worth tracking if the family wants to reduce small discretionary costs.\n\n   **Limitation:** The dataset appears small and does not specify the time period, so it should not be treated as a monthly or long-term spending trend.\n\n4. **Three practical suggestions**\n   1. **Review transport habits:** Since Transport is the largest category, compare petrol use with bus use where practical. Planning routes, combining errands, or using public transport for some trips may help reduce petrol costs.  \n   2. **Plan grocery trips:** If Lidl purchases are frequent, consider making a simple shopping list and grouping purchases into fewer trips to avoid impulse buys and reduce travel-related costs.  \n   3. **Track repeated small expenses:** Coffee is inexpensive per purchase, but repeated spending can add up over time. Consider setting a small weekly limit or making coffee at home occasionally if reducing discretionary spending is a goal."};
+
+const summaryElement = document.getElementById("summary");
+const currencies = Object.entries(data.summary);
+
+currencies.forEach(([currency, details]) => {
+    summaryElement.innerHTML += `
+        <div class="card">
+            <h3>Total Expenses</h3>
+            <h2>${currency} ${details.total_expenses.toFixed(2)}</h2>
+        </div>
+        <div class="card">
+            <h3>Highest Category</h3>
+            <h2>${details.highest_spending_category}</h2>
+            <p>${details.highest_spending_percentage}%</p>
+        </div>
+    `;
+
+    const labels = Object.keys(details.category_breakdown);
+    const amounts = Object.values(details.category_breakdown);
+
+    new Chart(document.getElementById("categoryChart"), {
+        type: "doughnut",
+        data: {
+            labels: labels,
+            datasets: [{ data: amounts }]
+        }
+    });
+
+    new Chart(document.getElementById("barChart"), {
+        type: "bar",
+        data: {
+            labels: labels,
+            datasets: [{
+                label: `Expenses (${currency})`,
+                data: amounts
+            }]
+        },
+        options: {
+            responsive: true,
+            scales: { y: { beginAtZero: true } }
+        }
+    });
+});
+
+const repeated = document.getElementById("repeated");
+
+if (data.repeated.length === 0) {
+    repeated.textContent = "No repeated expenses found.";
+} else {
+    repeated.innerHTML = "<pre>" +
+        JSON.stringify(data.repeated, null, 2) + "</pre>";
+}
+
+document.getElementById("recommendations").textContent =
+    data.recommendations;
+</script>
+
+</body>
+</html>
