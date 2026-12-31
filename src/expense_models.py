@@ -3,7 +3,18 @@ from datetime import date
 from typing import Optional
 from pydantic import BaseModel, Field
 
-
+class ExpenseCategory(str, Enum):
+    GROCERIES = "Groceries"
+    DINING = "Dining"
+    TRANSPORT = "Transport"
+    UTILITIES = "Utilities"
+    HOUSING = "Housing"
+    SHOPPING = "Shopping"
+    EDUCATION = "Education"
+    HEALTHCARE = "Healthcare"
+    ENTERTAINMENT = "Entertainment"
+    TRAVEL = "Travel"
+    OTHER = "Other"
 class Expense(BaseModel):
 
     date: date
@@ -17,18 +28,7 @@ class Expense(BaseModel):
 
 from enum import Enum
 
-class ExpenseCategory(str, Enum):
-    GROCERIES = "Groceries"
-    DINING = "Dining"
-    TRANSPORT = "Transport"
-    UTILITIES = "Utilities"
-    HOUSING = "Housing"
-    SHOPPING = "Shopping"
-    EDUCATION = "Education"
-    HEALTHCARE = "Healthcare"
-    ENTERTAINMENT = "Entertainment"
-    TRAVEL = "Travel"
-    OTHER = "Other"
+
 
 class ExpenseExtraction(BaseModel):
     expenses: list[Expense]
